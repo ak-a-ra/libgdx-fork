@@ -37,17 +37,11 @@ jnigen {
 	addMac(x64, x86)
 	addMac(x64, ARM)
 	addAndroid()
-	addIOS()
-
-	robovm {
-		forceLinkClasses "com.badlogic.gdx.physics.box2d.*"
-	}
 }
 
 artifacts {
 	[
 		jnigenPackageAllAndroid,
-		jnigenPackageAllIOS,
 		jnigenPackageAllDesktop
 	].forEach {packageTask ->
 		packageTask.getOutputs().getFiles().each { file ->

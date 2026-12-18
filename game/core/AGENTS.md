@@ -1,7 +1,7 @@
 # AGENTS.md — game/core (game logic + assets)
 
 Part of the DOX tree; parent is `game/AGENTS.md` (+ root `AGENTS.md`/`DOX.md`).
-The heart of the game: everything platform-independent lives here so all four
+The heart of the game: everything platform-independent lives here so all
 launchers share the exact same code. Compiled for **all** targets including
 web (GWT) — that drives every rule below.
 
@@ -27,7 +27,7 @@ web (GWT) — that drives every rule below.
 - **Web-safe (GWT) — hard constraints:**
   - Dependencies are `:gdx` + `:extensions:gdx-box2d-parent:gdx-box2d` only
     (both have GWT ports). Never add `gdx-bullet`/`gdx-freetype` here (no web
-    port) — put them in the android/ios/lwjgl3 modules and tell the user the
+    port) — put them in the android/lwjgl3 modules and tell the user the
     web build loses the feature.
   - No JVM-only APIs: no reflection, no `java.io`/`java.nio` (use `Gdx.files`),
     no AWT/Swing, no `Thread`/`ExecutorService`. When in doubt, use a libGDX
@@ -46,9 +46,9 @@ web (GWT) — that drives every rule below.
 - Drawing/text: `SpriteBatch` (textures), `ShapeRenderer` (primitives, no
   assets), `new BitmapFont()` (engine-bundled font, no asset file), scene2d
   (`com.badlogic.gdx.scenes.scene2d`) for UI. Physics: Box2D
-  (`com.badlogic.gdx.physics.box2d`), already wired for all four targets.
+  (`com.badlogic.gdx.physics.box2d`), already wired for all targets.
 - Assets: drop files under `assets/`, load via `Gdx.files.internal(...)`. All
-  four targets pick them up automatically (web copies them at GWT compile time
+  targets pick them up automatically (web copies them at GWT compile time
   through `gdx.assetpath`).
 - Time via `Gdx.graphics.getDeltaTime()`; input via `Gdx.input`; files via
   `Gdx.files`.

@@ -9,7 +9,6 @@ import com.badlogic.gdx.Game;
  * <ul>
  * <li>desktop: {@code game/lwjgl3} - Lwjgl3Launcher</li>
  * <li>android: {@code game/android} - AndroidLauncher</li>
- * <li>iOS: {@code game/ios} - IOSLauncher</li>
  * <li>web: {@code game/html} - client/HtmlLauncher</li>
  * </ul>
  *

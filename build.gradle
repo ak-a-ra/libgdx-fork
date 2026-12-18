@@ -152,7 +152,6 @@ project.afterEvaluate {
 			if (project.plugins.hasPlugin("com.badlogicgames.jnigen.jnigen-gradle")) {
 				[
 					project.tasks.jnigenPackageAllAndroid,
-					project.tasks.jnigenPackageAllIOS,
 					project.tasks.jnigenPackageAllDesktop
 				].forEach { packageTask ->
 					fetchNatives.dependsOn(packageTask)

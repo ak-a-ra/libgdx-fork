@@ -19,7 +19,7 @@
 //
 // Dependencies must stay GWT/web-safe: gdx + box2d both have GWT ports.
 // gdx-bullet and gdx-freetype have NO web support - only add them here if you
-// drop the web target, or add them to the android/ios/lwjgl3 modules instead.
+// drop the web target, or add them to the android/lwjgl3 modules instead.
 dependencies {
 	api project(":gdx")
 	api project(":extensions:gdx-box2d-parent:gdx-box2d")

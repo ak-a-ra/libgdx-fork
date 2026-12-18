@@ -81,7 +81,7 @@ When the user requests a durable behavior change, record it here or in the relev
 ## Child DOX Index
 
 - `game/AGENTS.md` — the game template boundary: launcher↔game contract (all
-  four launchers construct `Main`), platform caveats (iOS/Android/web),
+  launchers construct `Main`), platform caveats (Android/web),
   package-rename rule, game build/verify commands.
   - `game/core/AGENTS.md` — the GWT-safe game module: all game logic and
     assets, Main/GameScreen contract, dispose + no-JVM-API hard constraints,
