@@ -80,4 +80,14 @@ When the user requests a durable behavior change, record it here or in the relev
 
 ## Child DOX Index
 
-This project is not yet indexed. Before continuing you must scan the project, build the DOX tree and replace this message with the actual index. Go deep and scan files recursively to properly evaluate complexity and create nested DOX files where needed.
+- `game/AGENTS.md` — the game template boundary: launcher↔game contract (all
+  four launchers construct `Main`), platform caveats (iOS/Android/web),
+  package-rename rule, game build/verify commands.
+  - `game/core/AGENTS.md` — the GWT-safe game module: all game logic and
+    assets, Main/GameScreen contract, dispose + no-JVM-API hard constraints,
+    asset workflow, core verification commands.
+
+Owned by the root rail (no child doc): the engine (`gdx/`, `backends/`,
+`extensions/`), root build machinery (`build.gradle`, `settings.gradle`,
+`gradle/`), and `.agents/skills/` (the skill pack). The root `AGENTS.md`
+already governs these — do not modify the engine for game work.
