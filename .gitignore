@@ -84,3 +84,19 @@ natives.zip
 .classpath
 .project
 .settings
+
+#JVM crash/profiler dumps
+replay_pid*
+*.hprof
+
+#macOS junk (the real filename is .DS_Store; the .DS_STORE line above
+#only matches on case-insensitive filesystems)
+.DS_Store
+
+#Android Gradle Plugin external native build dir
+.cxx/
+
+#stray packaged app outputs (canonical locations live under build/)
+*.apk
+*.aab
+*.ipa
