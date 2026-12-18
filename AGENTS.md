@@ -1,5 +1,12 @@
 # AGENTS.md — rules for AI coding agents
 
+**MUST: For any game-development task, load the `router` skill first and follow the skill it points to.**
+The full game-dev skill pack (`router` + 82 skills) is installed in [`.agents/skills/`](.agents/skills/) —
+it covers engine-agnostic disciplines (game feel, AI, audio, UI/UX, genres), playtesting and publishing.
+This project's engine is **libGDX**; the router's engine detection won't find libGDX, so treat the
+libGDX rules below as the engine authority and use the skills for game-design, feel, AI, art, audio,
+UI and shipping guidance.
+
 This is a **libGDX game template**: a trimmed libGDX 1.14.3 engine monorepo
 plus a runnable game skeleton. A user will ask you to build a game on top of
 it. Follow these rules.
