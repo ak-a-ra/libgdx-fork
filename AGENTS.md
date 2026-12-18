@@ -4,6 +4,8 @@
 The pack (`router` + 82 skills) lives in [`.agents/skills/`](.agents/skills/). The router does not
 detect libGDX — the rules below and README.md are the engine authority.
 
+@DOX.md
+
 This is a **libGDX 1.14.3 game template**: trimmed engine monorepo + runnable game skeleton
 (`game/`). Build commands, asset workflow and pitfalls: [README.md](README.md).
 
