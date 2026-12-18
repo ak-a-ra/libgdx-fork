@@ -1,0 +1,62 @@
+/*******************************************************************************
+ * Copyright 2011 See AUTHORS file.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ ******************************************************************************/
+
+ext {
+	mainClass = "com.template.game.Lwjgl3Launcher"
+}
+
+// Assets from game/core/assets are served as classpath resources, so
+// Gdx.files.internal("...") finds them without a working directory.
+sourceSets.main.resources.srcDirs = ["../core/assets"]
+
+dependencies {
+	implementation project(":game:core")
+	implementation project(":backends:gdx-backend-lwjgl3")
+	implementation project(":extensions:gdx-lwjgl3-angle")
+	// Prebuilt desktop natives (gdx, box2d, bullet, freetype), packaged by the
+	// jnigen tasks from the natives downloaded via ./gradlew fetchNatives
+	implementation natives.desktop
+}
+
+tasks.register('run', JavaExec) {
+	dependsOn classes
+	mainClass = mainClass
+	classpath = sourceSets.main.runtimeClasspath
+	standardInput = System.in
+	workingDir new File("../core/assets")
+	ignoreExitValue = true
+}
+run {
+	group "Game"
+	description "Runs the game on the desktop - the fastest iteration loop"
+}
+
+tasks.register('dist', Jar) {
+	dependsOn classes
+	manifest {
+		attributes 'Main-Class': project.mainClass
+	}
+	dependsOn configurations.runtimeClasspath
+	from {
+		configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) }
+	}
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	with jar
+}
+dist {
+	group "Game"
+	description "Builds a fat jar of the desktop game in build/libs"
+}

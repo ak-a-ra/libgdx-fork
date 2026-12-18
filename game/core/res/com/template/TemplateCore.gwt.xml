@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE module PUBLIC "-//Google Inc.//DTD Google Web Toolkit 2.11.0//EN" "https://www.gwtproject.org/doctype/2.11.0/gwt-module.dtd">
+<module>
+	<!-- Makes the game sources in game/core/src visible to the GWT compilation.
+	     Source paths resolve relative to this module's package (com.template),
+	     so "game" covers com/template/game/** - i.e. Main, GameScreen and
+	     everything you add to the game. -->
+	<source path="game"/>
+</module>

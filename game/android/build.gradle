@@ -1,0 +1,127 @@
+/*******************************************************************************
+ * Copyright 2011 See AUTHORS file.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ ******************************************************************************/
+
+buildscript {
+	dependencies {
+		classpath "com.android.tools.build:gradle:${versions.androidPlugin}"
+	}
+}
+
+// Point sdk.dir at your Android SDK in local.properties (repo root), or export
+// ANDROID_HOME/ANDROID_SDK_ROOT. Without an SDK this module degrades to a plain
+// java-library project so the rest of the build keeps working.
+def localProperties = new File(rootProject.rootDir, "local.properties")
+def hasAndroidSDKDir = false
+if (localProperties.exists()) {
+	Properties properties = new Properties()
+	localProperties.withInputStream { instr ->
+		properties.load(instr)
+	}
+
+	def sdkDirProp = properties.getProperty('sdk.dir')
+
+	if (sdkDirProp != null) {
+		hasAndroidSDKDir = true;
+	} else {
+		sdkDirProp = properties.getProperty('android.dir')
+		if (sdkDirProp != null) {
+			hasAndroidSDKDir = true;
+		}
+	}
+}
+
+if(!hasAndroidSDKDir && System.getenv("ANDROID_HOME") == null && System.getenv("ANDROID_SDK_ROOT") == null) {
+	logger.warn("==============================================================================================");
+	logger.warn("sdk.dir/ANDROID_HOME/ANDROID_SDK_ROOT are unset, :game:android will not be properly setup.");
+	logger.warn("==============================================================================================");
+	apply plugin: "java-library"
+	return;
+}
+
+apply plugin: "com.android.application"
+
+dependencies {
+	implementation project(":game:core")
+	implementation project(":backends:gdx-backend-android")
+	implementation libraries.compileOnly.android
+}
+
+android {
+	namespace "com.template.game"
+	compileSdkVersion versions.androidCompileSdk
+	sourceSets {
+		main {
+			manifest.srcFile 'AndroidManifest.xml'
+			java.srcDirs = ['src']
+			res.srcDirs = ['res']
+			assets.srcDirs = ['../core/assets']
+		}
+	}
+
+	defaultConfig {
+		applicationId "com.template.game"
+		minSdkVersion versions.androidMinSdk
+		targetSdkVersion versions.androidTargetSdk
+		versionCode 1
+		versionName "1.0"
+	}
+}
+
+// Called every time gradle gets executed: takes the native dependencies of the
+// engine projects and extracts them into libs/ so they get packed into the APK.
+tasks.register('copyAndroidNatives') {
+	doFirst {
+		file("libs/armeabi-v7a/").mkdirs();
+		file("libs/arm64-v8a/").mkdirs();
+		file("libs/x86_64/").mkdirs();
+		file("libs/x86/").mkdirs();
+
+		[
+			'arm64-v8a',
+			'armeabi-v7a',
+			'x86_64',
+			'x86'
+		].each { arch ->
+			[
+				project(":gdx"),
+				project(":extensions:gdx-bullet"),
+				project(":extensions:gdx-box2d-parent:gdx-box2d"),
+				project(":extensions:gdx-freetype")
+			].each { p ->
+				// Prebuilt natives unzipped by ./gradlew fetchNatives live under
+				// build/jnigen/libs/android32/<arch>; natives built from source on
+				// this machine may instead be in <project>/libs/<arch>. Copy whichever
+				// exists.
+				[
+					new File(p.projectDir, "build/jnigen/libs/android32/${arch}"),
+					new File(p.projectDir, "libs/${arch}")
+				].each { fromDir ->
+					if (fromDir.exists()) {
+						copy {
+							from fromDir
+							into "libs/${arch}"
+							include "*.so"
+						}
+					}
+				}
+			}
+		}
+	}
+}
+
+tasks.matching { it.name.contains("merge") && it.name.contains("JniLibFolders") }.configureEach { packageTask ->
+	packageTask.dependsOn 'copyAndroidNatives'
+}

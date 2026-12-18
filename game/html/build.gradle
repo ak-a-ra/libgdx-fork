@@ -1,0 +1,94 @@
+/*******************************************************************************
+ * Copyright 2011 See AUTHORS file.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ ******************************************************************************/
+
+buildscript {
+	dependencies {
+		classpath "org.docstr.gwt:org.docstr.gwt.gradle.plugin:${versions.gwtPlugin}"
+	}
+}
+
+apply plugin: "org.docstr.gwt"
+
+dependencies {
+	implementation project(":game:core")
+	implementation project(":backends:gdx-backend-gwt")
+	implementation project(":extensions:gdx-box2d-parent:gdx-box2d-gwt")
+	compileOnly "org.gwtproject:gwt-dev:${versions.gwt}"
+}
+
+gwt {
+	gwtVersion = versions.gwt // Must match the GWT version used to build the GWT backend
+	maxHeapSize = "1G" // The GWT compiler is memory hungry; the 256m default is not enough
+	minHeapSize = "1G"
+
+	modules = [
+		"com.template.game.TemplateGame"
+	]
+
+	// The GWT compiler needs the Java sources (and .gwt.xml modules) of the libGDX
+	// projects, not just their jars. gdx-box2d only contributes its resources:
+	// its Java sources are replaced by gdx-box2d-gwt.
+	gwtSourceDirs.from(
+			project(":gdx").files("src", "res"),
+			project(":backends:gdx-backend-gwt").files("src", "res"),
+			project(":extensions:gdx-box2d-parent:gdx-box2d").files("res"),
+			project(":extensions:gdx-box2d-parent:gdx-box2d-gwt").files("src", "res"),
+			project(":game:core").files("src", "res"))
+
+	compiler {
+		strict = true
+	}
+
+	devMode {
+		// Serve the game from the war/ directory; the GWT preloader copies the
+		// assets configured as gdx.assetpath in TemplateGame.gwt.xml into war/
+		war = file("war")
+		port = 8080
+	}
+}
+
+// Resets war/ to the webapp template before dev mode serves it. Leftovers there
+// (e.g. WEB-INF/lib jars from older builds) would be loaded by the dev mode web
+// server and can break it. Keeps the assets copied by the preloader.
+tasks.register("prepareDevWar", Sync) {
+	from "webapp"
+	into "war"
+	preserve {
+		include "assets/**"
+	}
+}
+
+tasks.named("gwtDevMode") {
+	dependsOn "prepareDevWar"
+}
+
+tasks.register("superDev") {
+	group "Game"
+	description "Runs the game in Super Dev Mode (hot reload) on http://localhost:8080"
+	dependsOn "gwtDevMode"
+}
+
+tasks.register("dist", Sync) {
+	group "Game"
+	description "Compiles the game to JavaScript into build/dist for static hosting"
+	from tasks.named("gwtCompile").flatMap { it.war }
+	from "webapp"
+	// Only the assets copied by the preloader, not dev mode leftovers
+	from("war") {
+		include "assets/**"
+	}
+	into layout.buildDirectory.dir("dist")
+}
